@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>文明長河｜寫實紀實雙 AI 演化錄</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --card: #FFFFFF;
+      --ink: #1F2329;
+      --muted: #6B7280;
+      --line: #E6E1D6;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 84px);
+    }
+    .clean-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 10px rgba(30, 25, 18, 0.04);
+    }
+    .tab-btn {
+      color: #6B7280;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: #111827;
+      font-weight: 800;
+      border-bottom-color: #111827;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+    }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .pulse-dot { animation: pulseDot 1.4s infinite; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Clean Top Header -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-[#E6E1D6]">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#111827]">文明長河</h1>
+          <span id="mode-pill" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">免 Key 試跑</span>
+        </div>
+        <p id="header-subtitle" class="text-xs text-[#6B7280] mt-0.5 truncate">過去 · 遠古石火｜紀元前 8,000 年</p>
+      </div>
+
+      <button type="button" id="btn-open-api" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#EFECE4] border border-[#DED8CA] text-xs font-bold text-[#1F2329] transition shrink-0">
+        🔑 設定 / Key
+      </button>
+    </div>
+
+    <!-- Running Progress Strip -->
+    <div id="progress-banner" class="hidden bg-[#111827] text-white px-4 py-2">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot shrink-0"></span>
+          <span id="progress-text" class="truncate">正在讓兩個 AI 對話並寫下新世代…</span>
+        </div>
+        <button type="button" id="btn-stop-run" class="px-2.5 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold shrink-0">停止</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Single-Column Reading Container -->
+  <main class="max-w-2xl mx-auto px-4 py-4 space-y-4">
+    <!-- Offline Return Banner -->
+    <div id="offline-banner" class="hidden clean-card rounded-2xl p-4 bg-amber-50 border-amber-300 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-sm">
+        <div class="font-bold text-amber-900">🌇 歡迎回來！你離開了 <span id="away-duration-label">8 小時</span></div>
+        <div class="text-xs text-amber-800 mt-0.5">點擊右側立即補跑這段期間的新歷史。</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-run-offline-now" class="px-3.5 py-2 rounded-xl bg-[#111827] text-white text-xs font-bold">
+          補跑 <span id="away-turns-label">3</span> 世代
+        </button>
+        <button type="button" id="btn-dismiss-offline" class="px-2.5 py-2 text-xs text-amber-800">稍後</button>
+      </div>
+    </div>
+
+    <!-- Block 1: Realistic Documentary Theater + One-Glance Status -->
+    <section class="clean-card rounded-3xl overflow-hidden">
+      <!-- Realistic Cinematic Landscape Animation -->
+      <div id="cinema-wrap" class="relative w-full h-48 sm:h-56 bg-[#13151A] select-none">
+        <canvas id="cinema-canvas" class="block w-full h-full"></canvas>
+        <!-- Documentary Overlay Caption -->
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-2.5 flex items-end justify-between gap-2 pointer-events-none">
+          <div class="min-w-0">
+            <div id="cinema-caption" class="text-xs sm:text-[13px] font-semibold text-white/95 truncate">紀元前 8,000 年 · 雙聚落於河谷兩側遙望彼此</div>
+          </div>
+          <span id="cinema-event-tag" class="text-[10px] px-2 py-0.5 rounded bg-white/15 text-white/90 font-semibold backdrop-blur-sm shrink-0">實景推演</span>
+        </div>
+      </div>
+
+      <!-- Clean Status Strip -->
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <!-- Simple 4-Step Timeline -->
+        <div class="grid grid-cols-4 gap-1.5 text-center text-xs" id="phase-steps"></div>
+
+        <!-- Two-Civ Face-off -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-800 shrink-0"></span>
+              <h2 id="civA-name" class="font-extrabold text-sm sm:text-base text-[#111827] truncate">初火聚落・甲</h2>
+            </div>
+            <div id="civA-brief" class="text-xs text-[#6B7280] mt-0.5 truncate">人口 1,200 · 原始氏族</div>
+          </div>
+
+          <div class="px-2.5 py-1 rounded-full bg-[#F3F0E8] text-xs font-bold text-[#374151] shrink-0" id="rel-pill">
+            觀望 0
+          </div>
+
+          <div class="flex-1 min-w-0 text-right">
+            <div class="flex items-center justify-end gap-1.5">
+              <h2 id="civB-name" class="font-extrabold text-sm sm:text-base text-[#111827] truncate">長河聚落・乙</h2>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-700 shrink-0"></span>
+            </div>
+            <div id="civB-brief" class="text-xs text-[#6B7280] mt-0.5 truncate">人口 1,200 · 河岸部落</div>
+          </div>
+        </div>
+
+        <!-- Thin Next-Era Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] text-[#6B7280]">
+            <span id="era-name-label" class="font-semibold text-[#374151]">紀元 I：遠古石火</span>
+            <span id="era-progress-label">距下個時代 0%</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-[#ECE8DE] overflow-hidden">
+            <div id="era-progress-bar" class="h-full bg-[#111827] rounded-full transition-all duration-500" style="width: 5%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 2: Clean 3-Tab Reading Area -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between border-b border-[#E6E1D6]">
+        <div class="flex items-center gap-4 text-sm">
+          <button type="button" id="tab-present" class="tab-btn active pb-2.5 transition">📖 現在發生</button>
+          <button type="button" id="tab-past" class="tab-btn pb-2.5 transition">📚 過去史卷 (<span id="past-vol-count">0</span>)</button>
+          <button type="button" id="tab-future" class="tab-btn pb-2.5 transition">🔮 未來趨勢</button>
+        </div>
+        <button type="button" id="btn-export-book" class="pb-2 text-xs font-semibold text-[#6B7280] hover:text-[#111827] transition">
+          複製全文
+        </button>
+      </div>
+
+      <!-- Tab 1: Present Story Feed -->
+      <div id="view-present" class="space-y-3.5"></div>
+
+      <!-- Tab 2: Past Archived Volumes -->
+      <div id="view-past" class="hidden space-y-3.5"></div>
+
+      <!-- Tab 3: Future & Memory -->
+      <div id="view-future" class="hidden space-y-3.5 text-sm">
+        <div class="clean-card rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-bold text-[#6B7280]">🔮 接下來可能走向什麼未來？</div>
+          <p id="future-foreshadow" class="text-[15px] leading-relaxed text-[#1F2329]"></p>
+        </div>
+
+        <div class="clean-card rounded-2xl p-4 space-y-3">
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-1">甲文明（<span id="memA-name"></span>）記得的歷史</div>
+            <p id="memA-text" class="text-sm text-[#374151] leading-relaxed"></p>
+          </div>
+          <div class="pt-3 border-t border-[#EFECE4]">
+            <div class="text-xs font-bold text-amber-800 mb-1">乙文明（<span id="memB-name"></span>）記得的歷史</div>
+            <p id="memB-text" class="text-sm text-[#374151] leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="clean-card rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-bold text-[#6B7280]">🏛️ 留存至今的文明遺產與條約</div>
+          <div id="heritage-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Action Bar (Thumb-Friendly) -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-[#F7F5F0]/95 backdrop-blur-md border-t border-[#E6E1D6] px-4 py-2.5" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);">
+    <div class="max-w-2xl mx-auto flex items-center gap-2.5">
+      <button type="button" id="btn-step" class="flex-1 py-3 rounded-2xl bg-[#111827] hover:bg-[#1F2937] text-white text-sm font-extrabold transition shadow-sm active:scale-[0.99]">
+        ▶ 推進下一世代
+      </button>
+      <button type="button" id="btn-catchup" class="px-4 py-3 rounded-2xl bg-white hover:bg-[#EFECE4] border border-[#D8D2C5] text-[#111827] text-sm font-bold transition active:scale-[0.99] shrink-0">
+        ⏳ 模擬下班
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings / API Modal -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-[#E6E1D6] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#EFECE4] flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-[#111827]">🔑 設定與真 AI 金鑰</h2>
+        <button type="button" id="btn-close-api" class="text-[#6B7280] hover:text-[#111827] text-lg leading-none">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <label for="input-api-key" class="block font-bold text-[#111827]">Gemini API Key（填了就會用真 AI 寫長篇）</label>
+          <input id="input-api-key" type="password" placeholder="貼上 AIza... 開頭的金鑰（留空則用免 Key 試跑）" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-[#DED8CA] text-[#111827] text-sm focus:outline-none focus:border-[#111827]">
+          <p class="text-[11px] text-[#6B7280]">金鑰只儲存在你自己的瀏覽器裡，不會上傳給任何人。</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="select-model" class="block font-semibold text-[#374151]">AI 模型</label>
+            <select id="select-model" class="w-full px-2.5 py-2 rounded-xl bg-[#F7F5F0] border border-[#DED8CA] text-[#111827] text-xs">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (快速)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (長篇文筆佳)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="select-catchup" class="block font-semibold text-[#374151]">模擬下班補跑數</label>
+            <select id="select-catchup" class="w-full px-2.5 py-2 rounded-xl bg-[#F7F5F0] border border-[#DED8CA] text-[#111827] text-xs">
+              <option value="3">一次跑 3 世代</option>
+              <option value="5">一次跑 5 世代</option>
+              <option value="8">一次跑 8 世代</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-save-api" class="flex-1 py-2.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white font-bold text-sm transition">
+            儲存設定
+          </button>
+          <button type="button" id="btn-export-json" class="px-3.5 py-2.5 rounded-xl bg-[#F3F0E8] hover:bg-[#E7E2D6] text-[#111827] font-bold transition">
+            備份存檔
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-[#EFECE4]">
+          <button type="button" id="btn-reset-toggle" class="w-full py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold transition">
+            🔄 重頭開始新的文明
+          </button>
+          <div id="reset-confirm" class="hidden mt-2 p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+            <p class="text-rose-900 font-semibold">確定要清空所有記錄，回到紀元前 8,000 年嗎？</p>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="btn-reset-cancel" class="px-3 py-1 rounded-lg bg-white border border-rose-200 text-[#374151]">取消</button>
+              <button type="button" id="btn-reset-confirm" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold">確定重開</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#111827] text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 max-w-[90vw] text-center">
+    提示
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STATE_KEY = 'aeons_dual_ai_chronicle_state_v1';
+      const CFG_KEY   = 'aeons_dual_ai_chronicle_cfg_v1';
+
+      const ERAS = [
+        { idx: 0, phase: '過去', short: '遠古石火', name: '紀元 I：遠古石火', minTech: 0,   nextTech: 45,  yearsPerTurn: 250, tone: '原始部落史詩感，關注火種、狩獵、圖騰、河流與初次相遇' },
+        { idx: 1, phase: '過去', short: '古典王朝', name: '紀元 II：古典王朝', minTech: 45,  nextTech: 100, yearsPerTurn: 60,  tone: '古代正史編年感，關注城邦、法典、商道、宗教、王權與冷兵器征伐' },
+        { idx: 2, phase: '過去', short: '工業海權', name: '紀元 III：工業海權', minTech: 100, nextTech: 170, yearsPerTurn: 18,  tone: '近代史詩感，關注蒸汽機、火砲、遠洋貿易與憲政思潮' },
+        { idx: 3, phase: '現在', short: '現代資訊', name: '紀元 IV：現代世界', minTech: 170, nextTech: 250, yearsPerTurn: 6,   tone: '現代紀實感，關注網路、晶片、金融博弈、文化輸出與早期 AI' },
+        { idx: 4, phase: '未來', short: '近未來行星', name: '紀元 V：行星文明', minTech: 250, nextTech: 350, yearsPerTurn: 15,  tone: '硬科幻感，關注軌道電梯、腦機介面、氣候工程與行星聯盟' },
+        { idx: 5, phase: '未來', short: '星際殖民', name: '紀元 VI：星際帝國', minTech: 350, nextTech: 480, yearsPerTurn: 80,  tone: '太空歌劇史詩感，關注恆星系殖民、戴森環與星際冷戰或合眾國' },
+        { idx: 6, phase: '以後', short: '遙遠以後', name: '紀元 VII：未知宇宙紀元', minTech: 480, nextTech: 999999, yearsPerTurn: 500, tone: '宏大宇宙哲學感，自由演化為能量生命、集體意識或新宇宙播種者' }
+      ];
+
+      let config = { apiKey: '', model: 'gemini-2.5-flash', maxCatchupTurns: 3 };
+
+      function createFreshWorld() {
+        return {
+          gen: 0,
+          year: -8000,
+          eraIdx: 0,
+          relationship: 0,
+          lastEventKind: 'neutral', // war | trade | tech | era | neutral
+          foreshadow: '兩個原始聚落剛剛發現彼此。未來的命運沒有劇本，完全由他們接下來的每一次互動自己走出來。',
+          lastRealTime: Date.now(),
+          heritage: [],
+          archivedVolumes: [],
+          civA: {
+            name: '初火聚落・甲',
+            form: '原始氏族',
+            pop: 1200, power: 20, tech: 10, stab: 78,
+            traits: ['未知起源'],
+            memory: '我們在峽谷間保留了第一道火種，遠方河谷升起了另一族的炊煙。'
+          },
+          civB: {
+            name: '長河聚落・乙',
+            form: '河岸部落',
+            pop: 1200, power: 20, tech: 10, stab: 78,
+            traits: ['未知起源'],
+            memory: '我們依河捕魚而生，聽聞山谷那頭有另一群掌握火焰的人。'
+          },
+          logs: [
+            {
+              gen: 0, year: -8000, eraIdx: 0, mode: 'init',
+              headline: '序章：無名大陸的第一縷炊煙',
+              narrative: '這是一部從「過去 → 現在 → 未來 → 以後」不斷演進的無劇本長河故事書。上方實景動畫會隨時代與戰和即時演變；點下方「▶ 推進下一世代」即可開始觀察，右上角「🔑 設定 / Key」貼上 Gemini API Key 就能切換為真 AI 自由撰寫。',
+              thoughtA: '火種能帶來溫暖，也能焚毀敵人；我們該如何面對遠方的陌生人？',
+              speechA: '（在山口舉起火把，向河岸發出第一次訊號）',
+              thoughtB: '河流帶來豐饒，也帶來未知的訪客；先觀察對方的誠意。',
+              speechB: '（在河畔擺出魚獲與貝殼，靜候山谷來使）',
+              breakthrough: '文明長河正式啟航'
+            }
+          ]
+        };
+      }
+
+      let state = createFreshWorld();
+      let isRunning = false;
+      let cancelRequested = false;
+      let pendingAwayTurns = 0;
+
+      // ============================================================
+      // REALISTIC DOCUMENTARY CINEMA ENGINE (60fps Canvas 2D)
+      // ============================================================
+      const canvas = document.getElementById('cinema-canvas');
+      const ctx = canvas.getContext('2d');
+      let animTime = 0;
+      let smokes = [];
+      let projectiles = [];
+      let convoys = [];
+      let eraFlash = 0;
+
+      function resizeCanvas() {
+        const wrap = document.getElementById('cinema-wrap');
+        if (!wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function triggerCinemaAction(kind) {
+        state.lastEventKind = kind;
+        if (kind === 'era') {
+          eraFlash = 1.0;
+        } else if (kind === 'war') {
+          for (let i = 0; i < 6; i++) {
+            const fromLeft = i % 2 === 0;
+            projectiles.push({
+              x0: fromLeft ? 0.22 : 0.78,
+              x1: fromLeft ? 0.76 + (Math.random() * 0.08 - 0.04) : 0.24 + (Math.random() * 0.08 - 0.04),
+              t: -i * 0.16,
+              arc: 0.18 + Math.random() * 0.16,
+              color: state.eraIdx >= 4 ? '#38BDF8' : '#F97316'
+            });
+          }
+        } else if (kind === 'trade') {
+          for (let i = 0; i < 5; i++) {
+            const dir = i % 2 === 0 ? 1 : -1;
+            convoys.push({
+              x: dir === 1 ? 0.20 - i * 0.04 : 0.80 + i * 0.04,
+              dir,
+              speed: 0.09 + Math.random() * 0.04,
+              life: 1.0
+            });
+          }
+        }
+      }
+
+      function drawSilhouetteSettlement(w, h, side, eraIdx) {
+        const isLeft = side === 'A';
+        const baseY = h * 0.74;
+        const cx = isLeft ? w * 0.20 : w * 0.80;
+
+        if (eraIdx === 0) {
+          // Ancient timber huts + flickering watchfire
+          ctx.fillStyle = '#181412';
+          for (let i = -2; i <= 2; i++) {
+            const hx = cx + i * 18;
+            ctx.beginPath();
+            ctx.moveTo(hx - 10, baseY);
+            ctx.lineTo(hx, baseY - 14 - (Math.abs(i) === 0 ? 5 : 0));
+            ctx.lineTo(hx + 10, baseY);
+            ctx.closePath();
+            ctx.fill();
+          }
+          // Warm firelight glow
+          const flk = 0.7 + 0.3 * Math.sin(animTime * 11 + (isLeft ? 0 : 2));
+          const fg = ctx.createRadialGradient(cx, baseY - 4, 1, cx, baseY - 4, 24 * flk);
+          fg.addColorStop(0, 'rgba(255, 168, 60, 0.95)');
+          fg.addColorStop(1, 'rgba(255, 100, 20, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(cx, baseY - 4, 24 * flk, 0, Math.PI * 2); ctx.fill();
+        } else if (eraIdx === 1) {
+          // Classical stone fortress wall, towers & torches
+          ctx.fillStyle = '#1B1A18';
+          ctx.fillRect(cx - 48, baseY - 18, 96, 18);
+          ctx.fillRect(cx - 52, baseY - 30, 14, 30);
+          ctx.fillRect(cx + 38, baseY - 30, 14, 30);
+          ctx.fillRect(cx - 12, baseY - 36, 24, 36);
+          // Torch points
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+          [-45, 0, 45].forEach((ox, idx) => {
+            const r = 2 + Math.sin(animTime * 8 + idx) * 0.6;
+            ctx.beginPath(); ctx.arc(cx + ox, baseY - 22, r, 0, Math.PI * 2); ctx.fill();
+          });
+        } else if (eraIdx === 2) {
+          // Industrial brick factories & tall smokestacks
+          ctx.fillStyle = '#17191D';
+          ctx.fillRect(cx - 46, baseY - 22, 92, 22);
+          [-34, -6, 26].forEach(ox => {
+            ctx.fillRect(cx + ox, baseY - 48, 7, 28);
+          });
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.65)';
+          for (let i = -38; i <= 34; i += 14) {
+            ctx.fillRect(cx + i, baseY - 14, 5, 6);
+          }
+        } else if (eraIdx === 3) {
+          // Modern metropolitan skyline with illuminated office window grids
+          const towers = [
+            [-46, 36, 14], [-30, 56, 16], [-12, 72, 18], [8, 48, 15], [25, 62, 16], [42, 34, 12]
+          ];
+          towers.forEach(([ox, th, tw], idx) => {
+            ctx.fillStyle = '#0F172A';
+            ctx.fillRect(cx + ox, baseY - th, tw, th);
+            ctx.fillStyle = isLeft ? 'rgba(186, 230, 253, 0.6)' : 'rgba(253, 230, 138, 0.6)';
+            for (let wy = baseY - th + 5; wy < baseY - 5; wy += 7) {
+              for (let wx = cx + ox + 3; wx < cx + ox + tw - 4; wx += 5) {
+                if ((wx + wy + idx) % 3 !== 0) ctx.fillRect(wx, wy, 2.5, 3);
+              }
+            }
+          });
+        } else if (eraIdx === 4) {
+          // Near-future arcology spires + orbital elevator tether
+          ctx.fillStyle = '#121526';
+          ctx.beginPath();
+          ctx.moveTo(cx - 45, baseY); ctx.lineTo(cx - 18, baseY - 68); ctx.lineTo(cx + 8, baseY);
+          ctx.moveTo(cx - 8, baseY); ctx.lineTo(cx + 22, baseY - 82); ctx.lineTo(cx + 48, baseY);
+          ctx.fill();
+          // Orbital elevator line climbing into space
+          ctx.strokeStyle = isLeft ? 'rgba(56, 189, 248, 0.55)' : 'rgba(251, 191, 36, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(cx + 22, baseY - 82); ctx.lineTo(cx + 22, 0); ctx.stroke();
+        } else {
+          // Deep Space: Exoplanet / Dyson megastructure ring
+          const py = h * 0.50;
+          const pr = 26;
+          const pg = ctx.createRadialGradient(cx - 8, py - 8, 3, cx, py, pr);
+          pg.addColorStop(0, isLeft ? '#93C5FD' : '#FCD34D');
+          pg.addColorStop(0.6, isLeft ? '#1E3A5F' : '#78350F');
+          pg.addColorStop(1, '#090B12');
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.arc(cx, py, pr, 0, Math.PI * 2); ctx.fill();
+          // Orbital ring
+          ctx.strokeStyle = eraIdx === 6 ? 'rgba(244, 114, 182, 0.7)' : 'rgba(226, 232, 240, 0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, py, pr * 1.65, pr * 0.38, isLeft ? -0.25 : 0.25, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      function drawCinemaFrame(dt) {
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width, h = rect.height;
+        if (w <= 0 || h <= 0) return;
+
+        const era = state.eraIdx;
+
+        // 1. Realistic Sky Palette by Era
+        const skies = [
+          ['#1C1917', '#573623'], // 0: Ancient dusk
+          ['#1E242B', '#64523E'], // 1: Classical twilight
+          ['#1F242C', '#4B5563'], // 2: Industrial overcast
+          ['#0B1324', '#1E314E'], // 3: Modern city night
+          ['#0B0E1D', '#251D3D'], // 4: Near-future orbital
+          ['#05070E', '#0E172A'], // 5: Interstellar
+          ['#07040F', '#1E1132']  // 6: Cosmic beyond
+        ][era];
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+        skyGrad.addColorStop(0, skies[0]);
+        skyGrad.addColorStop(1, skies[1]);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Stars (subtle in dusk/night, dense in space)
+        const starCount = era >= 5 ? 65 : 22;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        for (let i = 0; i < starCount; i++) {
+          const sx = ((i * 97 + (era >= 5 ? animTime * 4 : 0)) % w);
+          const sy = ((i * 53 + 11) % (era >= 5 ? h : h * 0.55));
+          ctx.beginPath(); ctx.arc(sx, sy, (i % 4 === 0) ? 1.4 : 0.8, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 2. Terrain & River Valley (Eras 0–4)
+        if (era <= 4) {
+          // Distant mountain ridge
+          ctx.fillStyle = 'rgba(12, 15, 22, 0.42)';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.74);
+          ctx.lineTo(w * 0.14, h * 0.50);
+          ctx.lineTo(w * 0.30, h * 0.62);
+          ctx.lineTo(w * 0.50, h * 0.46);
+          ctx.lineTo(w * 0.72, h * 0.60);
+          ctx.lineTo(w * 0.88, h * 0.48);
+          ctx.lineTo(w, h * 0.74);
+          ctx.closePath();
+          ctx.fill();
+
+          // Ground plane
+          ctx.fillStyle = era >= 3 ? '#0F141D' : '#181614';
+          ctx.fillRect(0, h * 0.74, w, h * 0.26);
+
+          // Central River / Channel reflecting sky light
+          const riverGrad = ctx.createLinearGradient(w * 0.42, h * 0.74, w * 0.58, h);
+          riverGrad.addColorStop(0, 'rgba(148, 163, 184, 0.28)');
+          riverGrad.addColorStop(1, 'rgba(30, 41, 59, 0.65)');
+          ctx.fillStyle = riverGrad;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.46, h * 0.74);
+          ctx.lineTo(w * 0.54, h * 0.74);
+          ctx.lineTo(w * 0.62, h);
+          ctx.lineTo(w * 0.38, h);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bridge appears from Era 2+ when relationship is not hostile
+          if (era >= 2 && state.relationship >= -20) {
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.42, h * 0.77);
+            ctx.quadraticCurveTo(w * 0.50, h * 0.73, w * 0.58, h * 0.77);
+            ctx.stroke();
+          }
+        }
+
+        // 3. Settlements / Planets on West (A) and East (B)
+        drawSilhouetteSettlement(w, h, 'A', era);
+        drawSilhouetteSettlement(w, h, 'B', era);
+
+        // Continuous subtle smoke / steam for Eras 0–2
+        if (era <= 2 && Math.random() < 0.15) {
+          const left = Math.random() < 0.5;
+          smokes.push({
+            x: left ? 0.20 + (Math.random() * 0.05 - 0.025) : 0.80 + (Math.random() * 0.05 - 0.025),
+            y: era === 2 ? 0.48 : 0.68,
+            vy: -0.05 - Math.random() * 0.04,
+            vx: 0.015 + Math.random() * 0.015,
+            r: 3,
+            life: 1.0
+          });
+        }
+
+        // Update & draw smoke plumes
+        for (let i = smokes.length - 1; i >= 0; i--) {
+          const s = smokes[i];
+          s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 7; s.life -= dt * 0.45;
+          if (s.life <= 0) { smokes.splice(i, 1); continue; }
+          ctx.fillStyle = `rgba(180, 185, 195, ${s.life * 0.22})`;
+          ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 4. Ongoing Diplomatic/Trade Traffic or Satellite Arcs
+        if (state.relationship >= 10 && Math.random() < 0.03 && convoys.length < 4) {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          convoys.push({ x: dir === 1 ? 0.22 : 0.78, dir, speed: 0.08, life: 1.0 });
+        }
+        for (let i = convoys.length - 1; i >= 0; i--) {
+          const c = convoys[i];
+          c.x += c.dir * c.speed * dt;
+          if (c.x < 0.18 || c.x > 0.82) { convoys.splice(i, 1); continue; }
+          const cy = era >= 5 ? h * 0.50 + Math.sin(c.x * 10) * 6 : (era >= 3 ? h * 0.76 : h * 0.76);
+          ctx.fillStyle = '#FCD34D';
+          ctx.beginPath(); ctx.arc(c.x * w, cy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 5. Realistic War / Conflict Arcs (arrows, shells, missiles, orbital beams)
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          p.t += dt * 0.85;
+          if (p.t < 0) continue;
+          if (p.t >= 1) {
+            // Impact smoke burst
+            for (let k = 0; k < 3; k++) {
+              smokes.push({ x: p.x1, y: era >= 5 ? 0.50 : 0.70, vy: -0.08, vx: (Math.random() - 0.5) * 0.04, r: 5, life: 0.9 });
+            }
+            projectiles.splice(i, 1);
+            continue;
+          }
+          const px = (p.x0 + (p.x1 - p.x0) * p.t) * w;
+          const baseH = era >= 5 ? h * 0.50 : h * 0.70;
+          const py = baseH - Math.sin(p.t * Math.PI) * (h * p.arc);
+
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(px - (p.x1 > p.x0 ? 8 : -8), py + 2);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFF7ED';
+          ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Modern / Future subtle data link arc
+        if (era >= 3 && state.relationship >= 0) {
+          ctx.strokeStyle = era >= 5 ? 'rgba(45, 212, 191, 0.28)' : 'rgba(56, 189, 248, 0.25)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.20, era >= 5 ? h * 0.50 : h * 0.52);
+          ctx.quadraticCurveTo(w * 0.50, h * 0.16, w * 0.80, era >= 5 ? h * 0.50 : h * 0.52);
+          ctx.stroke();
+        }
+
+        // 6. Era Transition Sweeping Light Flash
+        if (eraFlash > 0) {
+          eraFlash = Math.max(0, eraFlash - dt * 0.8);
+          ctx.fillStyle = `rgba(255, 250, 235, ${eraFlash * 0.55})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      let lastTs = 0;
+      function cinemaLoop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        animTime += dt;
+        drawCinemaFrame(dt);
+        requestAnimationFrame(cinemaLoop);
+      }
+
+      // ============================================================
+      // CORE LOGIC & PERSISTENCE
+      // ============================================================
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+      function formatYear(y) {
+        return y < 0 ? `紀元前 ${Math.abs(y).toLocaleString()} 年` : `紀元 ${y.toLocaleString()} 年`;
+      }
+
+      function formatPop(p) {
+        if (p >= 1e8) return (p / 1e8).toFixed(1) + ' 億';
+        if (p >= 1e4) return (p / 1e4).toFixed(1) + ' 萬';
+        return p.toLocaleString();
+      }
+
+      function saveAll() {
+        try {
+          state.lastRealTime = Date.now();
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+          localStorage.setItem(CFG_KEY, JSON.stringify(config));
+        } catch (e) {}
+      }
+
+      function loadAll() {
+        try {
+          const c = localStorage.getItem(CFG_KEY);
+          if (c) config = Object.assign(config, JSON.parse(c));
+          const s = localStorage.getItem(STATE_KEY);
+          if (s) {
+            const p = JSON.parse(s);
+            if (p && p.civA && p.civB && Array.isArray(p.logs)) state = p;
+          }
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100'); el.classList.add('opacity-0');
+        }, 2600);
+      }
+
+      function setProgress(show, text) {
+        const b = document.getElementById('progress-banner');
+        const t = document.getElementById('progress-text');
+        if (show) { t.textContent = text; b.classList.remove('hidden'); }
+        else b.classList.add('hidden');
+      }
+
+      function checkEraTransition() {
+        const avgTech = (state.civA.tech + state.civB.tech) / 2;
+        const curEra = ERAS[state.eraIdx];
+        if (state.eraIdx < ERAS.length - 1 && avgTech >= curEra.nextTech) {
+          const eraLogs = state.logs.filter(l => l.eraIdx === state.eraIdx);
+          const highlights = eraLogs.slice(0, 6).reverse().map(l => `・${formatYear(l.year)}｜${l.headline}`);
+          state.archivedVolumes.push({
+            volNum: state.archivedVolumes.length + 1,
+            eraName: curEra.name,
+            phase: curEra.phase,
+            endYear: state.year,
+            civASnapshot: `${state.civA.name}（${state.civA.form}）`,
+            civBSnapshot: `${state.civB.name}（${state.civB.form}）`,
+            highlights: highlights.length ? highlights : ['雙文明完成了這個時代的歷史演進。']
+          });
+
+          state.eraIdx += 1;
+          const nextEra = ERAS[state.eraIdx];
+          state.logs.unshift({
+            gen: state.gen, year: state.year, eraIdx: state.eraIdx, mode: 'era',
+            headline: `邁入新時代：${nextEra.name}`,
+            narrative: `舊時代已封存進「過去史卷」第 ${state.archivedVolumes.length} 卷。隨著知識與社會結構質變，「${state.civA.name}」與「${state.civB.name}」正式踏入【${nextEra.phase}・${nextEra.short}】！`,
+            thoughtA: '舊時代已成過去，新的世界規則正在展開。',
+            speechA: `「${state.civA.name}將在新紀元開創屬於我們的時代！」`,
+            thoughtB: '必須隨時代革新，才能延續我們的文明火種。',
+            speechB: `「${state.civB.name}已做好準備，迎接下一個紀元！」`,
+            breakthrough: `開啟 ${nextEra.name}`
+          });
+          triggerCinemaAction('era');
+          showToast(`跨入新紀元：${nextEra.name}`);
+        }
+      }
+
+      async function callGeminiJSON(promptText) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: promptText }] }],
+            generationConfig: { temperature: 0.96, responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) {
+          let msg = `HTTP ${res.status}`;
+          try { const j = await res.json(); if (j && j.error && j.error.message) msg = j.error.message; } catch (e) {}
+          throw new Error(msg);
+        }
+        const data = await res.json();
+        const raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!raw) throw new Error('模型未回傳內容');
+        return JSON.parse(raw);
+      }
+
+      async function runRealLLMTurn(prefix) {
+        const era = ERAS[state.eraIdx];
+        const nextGen = state.gen + 1;
+        const nextYear = state.year + era.yearsPerTurn;
+        const recent = state.logs.slice(0, 3).map(l => `[${formatYear(l.year)}] ${l.headline}：${l.narrative}`).join('\n');
+
+        setProgress(true, `${prefix}「${state.civA.name}」正在思考這一代的選擇…`);
+        const promptA = `你是一個無劇本自由演化的文明 AI（文明甲），禁止套用地球真實國名。
+【時代】${era.name}（${era.phase}）｜${formatYear(nextYear)}｜第 ${nextGen} 世代
+【語氣】${era.tone}
+【你的現況】名稱「${state.civA.name}」、政體「${state.civA.form}」、人口 ${formatPop(state.civA.pop)}、文明度 ${state.civA.tech}
+【長期記憶】${state.civA.memory}
+【對方】「${state.civB.name}」（${state.civB.form}），關係值 ${state.relationship}
+【近期歷史】\n${recent}
+
+請以繁體中文輸出嚴格 JSON：
+{
+  "newName": "國號（可沿用或隨時代更改）",
+  "newForm": "政體或社會形態（12字內）",
+  "innerThought": "私下真實盤算（40~65字）",
+  "publicSpeech": "對文明乙的公開宣告或行動（45~75字）",
+  "newTrait": "本世代自創制度/技術/信仰（可留空）"
+}`;
+        const decA = await callGeminiJSON(promptA);
+        if (cancelRequested) return false;
+
+        setProgress(true, `${prefix}「${state.civB.name}」正在回應並寫入史書…`);
+        const promptB = `你是另一個無劇本自由演化的文明 AI（文明乙），同時擔任史官撰寫長篇紀實。禁止套用地球真實國名，也不要讓任一方直接滅絕 Game Over（戰敗可分裂、流亡或復興）。
+【時代】${era.name}（${era.phase}）｜${formatYear(nextYear)}｜第 ${nextGen} 世代
+【語氣】${era.tone}
+【你的現況】名稱「${state.civB.name}」、政體「${state.civB.form}」、文明度 ${state.civB.tech}
+【長期記憶】${state.civB.memory}
+【文明甲剛才說】名稱「${decA.newName || state.civA.name}」宣告：「${decA.publicSpeech}」
+【原關係值】${state.relationship}
+
+請以繁體中文輸出嚴格 JSON（narrative 請寫出飽滿有畫面感的寫實長篇紀實，約 110~170 字）：
+{
+  "newNameB": "文明乙名稱",
+  "newFormB": "文明乙政體（12字內）",
+  "innerThoughtB": "文明乙的私下盤算（40~65字）",
+  "publicSpeechB": "文明乙的公開回應（45~75字）",
+  "headline": "本世代標題（15字內）",
+  "narrative": "長篇史官敘事（110~170字，寫實描寫雙方互動經過、社會影響與長遠餘波）",
+  "breakthrough": "本世代留下的歷史遺產或關鍵突破（16字內）",
+  "foreshadow": "對未來趨勢的簡短伏筆（40~65字）",
+  "relDelta": -30到30整數,
+  "techGainA": 6到22整數,
+  "techGainB": 6到22整數,
+  "popMultiplierA": 0.85到1.45小數,
+  "popMultiplierB": 0.85到1.45小數,
+  "memoryA": "給甲文明更新後的長期記憶（50字內）",
+  "memoryB": "給乙文明更新後的長期記憶（50字內）"
+}`;
+        const resB = await callGeminiJSON(promptB);
+
+        state.gen = nextGen;
+        state.year = nextYear;
+        if (decA.newName) state.civA.name = String(decA.newName).slice(0, 14);
+        if (decA.newForm) state.civA.form = String(decA.newForm).slice(0, 18);
+        if (resB.newNameB) state.civB.name = String(resB.newNameB).slice(0, 14);
+        if (resB.newFormB) state.civB.form = String(resB.newFormB).slice(0, 18);
+
+        state.civA.pop = Math.max(500, Math.round(state.civA.pop * clamp(Number(resB.popMultiplierA) || 1.15, 0.75, 1.6)));
+        state.civB.pop = Math.max(500, Math.round(state.civB.pop * clamp(Number(resB.popMultiplierB) || 1.15, 0.75, 1.6)));
+        state.civA.tech += clamp(Math.round(Number(resB.techGainA) || 12), 4, 28);
+        state.civB.tech += clamp(Math.round(Number(resB.techGainB) || 12), 4, 28);
+        const rd = clamp(Number(resB.relDelta) || 0, -35, 35);
+        state.relationship = clamp(state.relationship + rd, -100, 100);
+
+        if (resB.foreshadow) state.foreshadow = String(resB.foreshadow);
+        if (resB.memoryA) state.civA.memory = String(resB.memoryA);
+        if (resB.memoryB) state.civB.memory = String(resB.memoryB);
+        if (resB.breakthrough && !state.heritage.includes(`[${era.short}] ${resB.breakthrough}`)) {
+          state.heritage.unshift(`[${era.short}] ${resB.breakthrough}`);
+          state.heritage = state.heritage.slice(0, 24);
+        }
+
+        state.logs.unshift({
+          gen: nextGen, year: nextYear, eraIdx: state.eraIdx, mode: 'llm',
+          headline: resB.headline || `第 ${nextGen} 世代`,
+          narrative: resB.narrative || '',
+          thoughtA: decA.innerThought || '',
+          speechA: decA.publicSpeech || '',
+          thoughtB: resB.innerThoughtB || '',
+          speechB: resB.publicSpeechB || '',
+          breakthrough: resB.breakthrough || ''
+        });
+        if (state.logs.length > 120) state.logs.length = 120;
+
+        triggerCinemaAction(rd <= -8 ? 'war' : (rd >= 8 ? 'trade' : 'neutral'));
+        checkEraTransition();
+        return true;
+      }
+
+      function runLocalPreviewTurn() {
+        const era = ERAS[state.eraIdx];
+        const nextGen = state.gen + 1;
+        const nextYear = state.year + era.yearsPerTurn;
+        const a = state.civA, b = state.civB;
+
+        if (nextGen === 1) { a.name = '曦火氏族'; b.name = '汐河盟邦'; }
+
+        const actions = [
+          ['河谷以物易物市集', '火種與獵場爭奪戰', '觀星曆法誕生'],
+          ['成文法典與鐵器耕作', '邊境鐵騎大決戰', '跨海絲路商會'],
+          ['蒸汽鐵道與議會思潮', '鐵甲艦海權對峙', '皇家科學院成立'],
+          ['半導體與全球網路協定', '晶片供應鏈博弈', '聯合近地太空計畫'],
+          ['軌道電梯與腦機共生', '近地軌道資源封鎖', '行星生態重塑'],
+          ['雙星系曲速殖民', '小行星帶星艦冷戰', '跨光年量子通訊網'],
+          ['集體意識雲端昇華', '維度能源危機', '向新宇宙播撒火種']
+        ][state.eraIdx];
+
+        const roll = Math.random();
+        const relDelta = roll < 0.36 ? -16 : (roll < 0.72 ? 14 : 4);
+        const ev = roll < 0.36 ? actions[1] : (roll < 0.72 ? actions[0] : actions[2]);
+
+        a.pop = Math.round(a.pop * (1.18 + Math.random() * 0.25));
+        b.pop = Math.round(b.pop * (1.18 + Math.random() * 0.25));
+        a.tech += 15 + Math.floor(Math.random() * 9);
+        b.tech += 15 + Math.floor(Math.random() * 9);
+        state.relationship = clamp(state.relationship + relDelta, -100, 100);
+        state.gen = nextGen;
+        state.year = nextYear;
+
+        a.form = `${era.short}${relDelta < 0 ? '強權' : '革新邦'}`;
+        b.form = `${era.short}${relDelta < 0 ? '防禦國' : '商盟'}`;
+        a.memory = `在${formatYear(nextYear)}經歷了「${ev}」，正推向下一時代。`;
+        b.memory = `在${formatYear(nextYear)}回應了「${ev}」，累積了新的文化遺產。`;
+        state.foreshadow = state.eraIdx < ERAS.length - 1
+          ? `兩國的技術與制度正逼近【${ERAS[state.eraIdx + 1].name}】，一場徹底改變世界的轉折即將到來。`
+          : `雙方已踏入遙遠的未知宇宙紀元，正重新定義生命的邊界。`;
+
+        if (!state.heritage.includes(`[${era.short}] ${ev}`)) {
+          state.heritage.unshift(`[${era.short}] ${ev}`);
+          state.heritage = state.heritage.slice(0, 24);
+        }
+
+        state.logs.unshift({
+          gen: nextGen, year: nextYear, eraIdx: state.eraIdx, mode: 'local',
+          headline: `${ev}改寫了這個時代`,
+          narrative: `${formatYear(nextYear)}，${a.name}與${b.name}圍繞「${ev}」展開深遠互動。這場事件改變了兩國的人口規模與彼此信任，也推動整個世界朝下一個紀元邁進。（右上角填入 Gemini API Key 即可切換為真 AI 自由撰寫的長篇故事）`,
+          thoughtA: `這場「${ev}」將決定我們未來的命運。`,
+          speechA: `「我們決定主導${ev}，時代不會等待猶豫者。」`,
+          thoughtB: `必須在守住自身根基的前提下，回應這場變革。`,
+          speechB: `「${b.name}已看清局勢，我們將以自己的方式迎接${ev}！」`,
+          breakthrough: ev
+        });
+        if (state.logs.length > 120) state.logs.length = 120;
+
+        triggerCinemaAction(relDelta < 0 ? 'war' : (relDelta >= 10 ? 'trade' : 'neutral'));
+        checkEraTransition();
+      }
+
+      async function runGenerations(count) {
+        if (isRunning) return;
+        isRunning = true;
+        cancelRequested = false;
+        const useLLM = Boolean(config.apiKey && config.apiKey.trim().length > 10);
+
+        try {
+          for (let i = 0; i < count; i++) {
+            if (cancelRequested) break;
+            const prefix = count > 1 ? `(${i + 1}/${count}) ` : '';
+            if (useLLM) await runRealLLMTurn(prefix);
+            else {
+              setProgress(true, `${prefix}正在推演下一世代…`);
+              await new Promise(r => setTimeout(r, 240));
+              runLocalPreviewTurn();
+            }
+            saveAll();
+            updateUI();
+          }
+          if (cancelRequested) showToast('已停止剩餘推演');
+          else showToast(useLLM ? `真 AI 已寫完 ${count} 個新世代！` : `已推進 ${count} 世代`);
+        } catch (err) {
+          showToast(`API 錯誤：${err.message || '請確認 Key 與網路'}`);
+        } finally {
+          isRunning = false;
+          setProgress(false, '');
+        }
+      }
+
+      function relText(v) {
+        if (v >= 45) return `同盟 +${v}`;
+        if (v >= 15) return `友善 +${v}`;
+        if (v <= -45) return `死敵 ${v}`;
+        if (v <= -15) return `敵對 ${v}`;
+        return `觀望 ${v >= 0 ? '+' : ''}${v}`;
+      }
+
+      function updateUI() {
+        const hasKey = Boolean(config.apiKey && config.apiKey.trim().length > 10);
+        const pill = document.getElementById('mode-pill');
+        if (hasKey) {
+          pill.textContent = '真 AI 模式';
+          pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold';
+        } else {
+          pill.textContent = '免 Key 試跑';
+          pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold';
+        }
+
+        const era = ERAS[state.eraIdx];
+        const avgTech = (state.civA.tech + state.civB.tech) / 2;
+        const pct = state.eraIdx < ERAS.length - 1
+          ? clamp(Math.round(((avgTech - era.minTech) / (era.nextTech - era.minTech)) * 100), 4, 100)
+          : 100;
+
+        document.getElementById('header-subtitle').textContent = `${era.phase} · ${era.short}｜${formatYear(state.year)}（第 ${state.gen} 世代）`;
+
+        const latest = state.logs[0];
+        document.getElementById('cinema-caption').textContent = latest
+          ? `${formatYear(latest.year)} · ${latest.headline}`
+          : `${formatYear(state.year)} · ${era.name}`;
+        const tagMap = { war: '衝突爆發', trade: '商路往來', era: '紀元躍遷', neutral: '實景推演' };
+        document.getElementById('cinema-event-tag').textContent = tagMap[state.lastEventKind] || '實景推演';
+
+        const phases = ['過去', '現在', '未來', '以後'];
+        const curPhaseIdx = phases.indexOf(era.phase);
+        document.getElementById('phase-steps').innerHTML = phases.map((p, idx) => {
+          const active = idx === curPhaseIdx;
+          const done = idx < curPhaseIdx;
+          const cls = active ? 'bg-[#111827] text-white font-extrabold'
+                    : done ? 'bg-emerald-100 text-emerald-800 font-bold'
+                    : 'bg-[#F3F0E8] text-[#9CA3AF] font-medium';
+          return `<div class="py-1.5 rounded-xl ${cls}">${p}${done ? ' ✓' : ''}</div>`;
+        }).join('');
+
+        document.getElementById('civA-name').textContent = state.civA.name;
+        document.getElementById('civA-brief').textContent = `人口 ${formatPop(state.civA.pop)} · ${state.civA.form}`;
+        document.getElementById('civB-name').textContent = state.civB.name;
+        document.getElementById('civB-brief').textContent = `人口 ${formatPop(state.civB.pop)} · ${state.civB.form}`;
+        document.getElementById('rel-pill').textContent = relText(state.relationship);
+
+        document.getElementById('era-name-label').textContent = era.name;
+        document.getElementById('era-progress-label').textContent = state.eraIdx < ERAS.length - 1 ? `距下個時代 ${pct}%` : '無限宇宙演化中 ∞';
+        document.getElementById('era-progress-bar').style.width = `${pct}%`;
+
+        document.getElementById('view-present').innerHTML = state.logs.map(l => {
+          const e = ERAS[l.eraIdx] || ERAS[0];
+          const isEra = l.mode === 'era';
+          return `
+            <article class="clean-card rounded-2xl p-4 sm:p-5 space-y-3 ${isEra ? 'border-amber-400 bg-amber-50/40' : ''}">
+              <div class="flex items-center justify-between gap-2 text-xs text-[#6B7280]">
+                <span class="font-bold text-[#374151]">${formatYear(l.year)} · ${e.phase}（${e.short}）</span>
+                <span>第 ${l.gen} 世代</span>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-extrabold text-[#111827] leading-snug">${l.headline}</h3>
+              <p class="text-[15px] text-[#374151] leading-relaxed">${l.narrative}</p>
+
+              <div class="space-y-2 pt-1 text-sm">
+                <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
+                  <span class="font-bold text-slate-900">${state.civA.name}：</span>
+                  <span class="text-[#1F2329]">${l.speechA}</span>
+                  ${l.thoughtA ? `<details class="mt-1.5 text-xs text-slate-600"><summary class="font-semibold">查看內心盤算 ▾</summary><p class="mt-1 text-[#4B5563]">${l.thoughtA}</p></details>` : ''}
+                </div>
+                <div class="rounded-xl bg-amber-50/60 border border-amber-200/70 px-3.5 py-2.5">
+                  <span class="font-bold text-amber-900">${state.civB.name}：</span>
+                  <span class="text-[#1F2329]">${l.speechB}</span>
+                  ${l.thoughtB ? `<details class="mt-1.5 text-xs text-amber-800/80"><summary class="font-semibold">查看內心盤算 ▾</summary><p class="mt-1 text-[#4B5563]">${l.thoughtB}</p></details>` : ''}
+                </div>
+              </div>
+
+              ${l.breakthrough ? `<div class="text-xs font-semibold text-amber-800 pt-0.5">✦ 關鍵刻痕：${l.breakthrough}</div>` : ''}
+            </article>
+          `;
+        }).join('');
+
+        document.getElementById('past-vol-count').textContent = String(state.archivedVolumes.length);
+        const pastEl = document.getElementById('view-past');
+        if (state.archivedVolumes.length === 0) {
+          pastEl.innerHTML = `<div class="clean-card rounded-2xl p-8 text-center text-sm text-[#6B7280]">還在第一個時代。當文明跨進下一個時代時，舊歷史會自動整理成「過去史卷」永久保存在這裡。</div>`;
+        } else {
+          pastEl.innerHTML = state.archivedVolumes.slice().reverse().map(v => `
+            <div class="clean-card rounded-2xl p-4 sm:p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-base text-[#111827]">📚 第 ${v.volNum} 卷 · ${v.eraName}</span>
+                <span class="text-xs text-[#6B7280]">至 ${formatYear(v.endYear)}</span>
+              </div>
+              <div class="text-xs text-[#6B7280]">當時雙雄：${v.civASnapshot} ⚔️ ${v.civBSnapshot}</div>
+              <div class="space-y-1 pt-1 text-sm text-[#374151] leading-relaxed">${v.highlights.map(h => `<div>${h}</div>`).join('')}</div>
+            </div>
+          `).join('');
+        }
+
+        document.getElementById('future-foreshadow').textContent = state.foreshadow;
+        document.getElementById('memA-name').textContent = state.civA.name;
+        document.getElementById('memA-text').textContent = state.civA.memory;
+        document.getElementById('memB-name').textContent = state.civB.name;
+        document.getElementById('memB-text').textContent = state.civB.memory;
+
+        const hEl = document.getElementById('heritage-list');
+        hEl.innerHTML = state.heritage.length === 0
+          ? '<span class="text-[#9CA3AF]">尚未留下跨世代遺產。</span>'
+          : state.heritage.map(h => `<span class="px-2.5 py-1 rounded-lg bg-[#F3F0E8] text-[#374151] font-semibold">✦ ${h}</span>`).join('');
+      }
+
+      function checkAwayOnReturn() {
+        const elapsedMs = Date.now() - (state.lastRealTime || Date.now());
+        if (elapsedMs >= 15 * 60 * 1000) {
+          const hrs = elapsedMs / 3600000;
+          const lbl = hrs >= 1 ? `${hrs.toFixed(1).replace(/\.0$/, '')} 小時` : `${Math.round(elapsedMs / 60000)} 分鐘`;
+          pendingAwayTurns = clamp(Math.ceil(hrs / 2), 1, Number(config.maxCatchupTurns) || 3);
+          document.getElementById('away-duration-label').textContent = lbl;
+          document.getElementById('away-turns-label').textContent = String(pendingAwayTurns);
+          document.getElementById('offline-banner').classList.remove('hidden');
+        }
+      }
+
+      function copyText(txt, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+        } else fallbackCopy(txt, okMsg);
+      }
+
+      function fallbackCopy(txt, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(okMsg); }
+        catch (e) { showToast('複製失敗'); }
+        document.body.removeChild(ta);
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-step').addEventListener('click', () => runGenerations(1));
+        document.getElementById('btn-catchup').addEventListener('click', () => runGenerations(Number(config.maxCatchupTurns) || 3));
+        document.getElementById('btn-stop-run').addEventListener('click', () => { cancelRequested = true; });
+
+        document.getElementById('btn-run-offline-now').addEventListener('click', () => {
+          document.getElementById('offline-banner').classList.add('hidden');
+          runGenerations(pendingAwayTurns || Number(config.maxCatchupTurns) || 3);
+        });
+        document.getElementById('btn-dismiss-offline').addEventListener('click', () => {
+          document.getElementById('offline-banner').classList.add('hidden');
+          saveAll();
+        });
+
+        const tabs = [['tab-present', 'view-present'], ['tab-past', 'view-past'], ['tab-future', 'view-future']];
+        tabs.forEach(([bId, vId]) => {
+          document.getElementById(bId).addEventListener('click', () => {
+            tabs.forEach(([b, v]) => {
+              document.getElementById(b).classList.toggle('active', b === bId);
+              document.getElementById(v).classList.toggle('hidden', v !== vId);
+            });
+          });
+        });
+
+        document.getElementById('btn-export-book').addEventListener('click', () => {
+          const lines = [`《文明長河：${state.civA.name} × ${state.civB.name}》\n`];
+          state.archivedVolumes.forEach(v => lines.push(`\n=== 第 ${v.volNum} 卷：${v.eraName} ===\n${v.highlights.join('\n')}`));
+          lines.push(`\n=== 故事詳錄 ===`);
+          state.logs.slice().reverse().forEach(l => lines.push(`\n[${formatYear(l.year)}] ${l.headline}\n${l.narrative}\n甲：${l.speechA}\n乙：${l.speechB}`));
+          copyText(lines.join('\n'), '整部故事全文已複製！');
+        });
+
+        document.getElementById('btn-open-api').addEventListener('click', () => {
+          document.getElementById('input-api-key').value = config.apiKey || '';
+          document.getElementById('select-model').value = config.model || 'gemini-2.5-flash';
+          document.getElementById('select-catchup').value = String(config.maxCatchupTurns || 3);
+          document.getElementById('reset-confirm').classList.add('hidden');
+          document.getElementById('api-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-api').addEventListener('click', () => document.getElementById('api-modal').classList.add('hidden'));
+        document.getElementById('btn-save-api').addEventListener('click', () => {
+          config.apiKey = document.getElementById('input-api-key').value.trim();
+          config.model = document.getElementById('select-model').value;
+          config.maxCatchupTurns = Number(document.getElementById('select-catchup').value) || 3;
+          saveAll();
+          updateUI();
+          document.getElementById('api-modal').classList.add('hidden');
+          showToast(config.apiKey ? '已啟用真 AI 模式！' : '已儲存設定');
+        });
+        document.getElementById('btn-export-json').addEventListener('click', () => copyText(JSON.stringify(state, null, 2), '存檔已複製！'));
+
+        document.getElementById('btn-reset-toggle').addEventListener('click', () => document.getElementById('reset-confirm').classList.toggle('hidden'));
+        document.getElementById('btn-reset-cancel').addEventListener('click', () => document.getElementById('reset-confirm').classList.add('hidden'));
+        document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+          state = createFreshWorld();
+          smokes = []; projectiles = []; convoys = [];
+          saveAll();
+          updateUI();
+          document.getElementById('api-modal').classList.add('hidden');
+          showToast('已重啟全新文明！');
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') saveAll();
+          else if (document.visibilityState === 'visible') checkAwayOnReturn();
+        });
+        window.addEventListener('beforeunload', saveAll);
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      window.onload = function () {
+        loadAll();
+        updateUI();
+        bindEvents();
+        resizeCanvas();
+        checkAwayOnReturn();
+        requestAnimationFrame(cinemaLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
